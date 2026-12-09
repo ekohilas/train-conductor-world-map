@@ -107,6 +107,23 @@ On normal execution, the script will perform as follows, only generating files i
 #### `tests.py`
 A `Python 3` script that runs tests to ensure correctness after editing.
 
+#### `extracted`
+The world map, read directly out of the game's data with `train-conductor-world-map extract` (see [Extracting the map from the game](#extracting-the-map-from-the-game)). The game stores the terrain of the entire world, not only the part that can be seen while playing.
+
+| File            | Contents |
+| --------------- | -------- |
+| `world.json`    | Where the data came from (game version), the size of the map and the game coordinate of its corner, the terrain types with the game's own debug colour for each, and the cloud layers. |
+| `terrain.csv`   | One terrain type id per cell (see `terrain_types` in `world.json`), north-up like `map.csv`. |
+| `clouds.csv`    | `1` where a cell starts under cloud, else `0`. Cloud-free cells are the part of the map that can be played. |
+| `locations.csv` | Every city (`cities`), port (`factories`), workshop (`warehouses`), tile turner and travel hub (`tileHouses`) of every continent: its game coordinate (`C`, `R`), its cell in `terrain.csv` (`X`, `Y`) when it is on this map, the terrain under it, and its colours. A city's `Primary Colour` is the colour of its connections. |
+| `terrain.png`   | A preview: terrain in the game's debug colours, clouds darkened, locations in white. |
+
+![The extracted world map](extracted/terrain.png)
+
+The game addresses a cell with a column `C`, which increases eastwards, and a row `R`, which increases northwards. A cell's place in `terrain.csv` is `X = C - starting_col`, `Y = starting_row + rows - 1 - R`.
+
+Only one map ships in the game: the world map that Europe is played on. The North America and Asia locations are listed with their coordinates, but those continents' terrain is not in the game files, so they have no `X` or `Y`.
+
 #### `screenshots`
 * A folder of screenshots which was used as the basis for generating the graphics and information such as:
   * The ordering of the track tiles.
@@ -262,6 +279,33 @@ It is believed[^4] that there are total of 42 track tiles, with 6 of them being 
   * 8 are the combination of every curve and straight track tile.
   * There are no "triangle" connections since a city's connection cannot loop on itself.
 
+## Extracting the map from the game
+
+The map can be read straight from the Android version of the game, instead of being pieced together from screenshots.
+
+1. Download the game's Android package: an `.apk`, or an `.apkm` or `.xapk` bundle of split APKs (such as from [APKMirror][apkmirror]). An unpacked `assets/bin/Data` directory works too.
+1. Extract the map into `extracted` (this needs [UnityPy][unitypy], hence `--extra extract`):
+    ```bash
+    uv run --extra extract train-conductor-world-map extract path/to/game.apkm
+    ```
+1. Build `map.csv` from it. `--dry-run` only reports what would change:
+    ```bash
+    uv run train-conductor-world-map grid --dry-run
+    ```
+    * By default the grid covers the same area as the existing `map.csv`, found from where its locations are in `tiles.csv`. `--fit-clouds` instead covers every cloud-free cell, with a border of cloud.
+    * Cells under cloud become the Cloud tile, and the others get the tile for their terrain. Where a terrain has two tiles (the grass tiles), a cell keeps the one it had in `map.csv`.
+    * Cities and ports are placed using their tiles in `tiles.csv`, and locations without a tile are listed.
+    * Terrain without a tile in `tiles.csv` (such as `DESERT`) is listed, and the grid isn't written unless `--unmapped-tile` says which tile to draw it with.
+    * `--tmx train-conductor-world.tmx` also writes the grid into the Tiled map, and `--update-tiles` sets the `X` and `Y` of the locations in `tiles.csv` (then run `./tiles_csv_to_json.py tiles.csv`).
+
+### How the map is stored
+Train Conductor World is a [Unity][unity] game built with IL2CPP, so its data files don't describe their own layout. The layouts were recovered from the class definitions in `assets/bin/Data/Managed/Metadata/global-metadata.dat`, and are documented in [`world_data.py`](src/train_conductor_world_map/world_data.py):
+
+* The `WorldMapData` asset holds the size of the map, the game coordinate of its corner, a 1 bit per cell cloud layer, and the terrain grid: one `TerrainType` byte per cell, stored south row first.
+* The `MapCityData` assets (`MapCities_EU`, `MapCities_USA` and `MapCities_Asia`) list each continent's locations, which are `CityLocation`, `FactoryLocation`, `WarehouseLocation`, `TileTurnerLocation` and `TravelHubLocation` assets. Each starts with its continent, its coordinate, and its colours.
+
+The extracted data was checked against this repository: in the area of `map.csv` it agrees with 93% of the hand-made terrain (almost all of the rest is shallow water drawn as deep water), every location is on the same cell, and every city's connection colour matches.
+
 ## TODO
 
 ### Artwork
@@ -293,3 +337,7 @@ It is believed[^4] that there are total of 42 track tiles, with 6 of them being 
 [unicode]: https://en.wikipedia.org/wiki/Box-drawing_character
 [opss]: https://play-lh.googleusercontent.com/KQezcCnX6tzBYb_3PMf8F0ZA2xN3X4MaDPm1DzbQKJtaFe9W7ul6QL4rE1H7-D_Zkac=w720-h310-rw
 [tcwt]: https://github.com/ekohilas/train-conductor-world-tools
+
+[apkmirror]: https://www.apkmirror.com/
+[unitypy]: https://github.com/K0lb3/UnityPy
+[unity]: https://unity.com/

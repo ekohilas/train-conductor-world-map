@@ -1,0 +1,93 @@
+{
+  "source": {
+    "file": "com.thevoxelagents.tc3_26.1.1-2026120769_2arch_6dpi_89a8c6653b3a0d73c006d6adfd06f859_apkmirror.com.apkm",
+    "app_name": "Train Conductor World",
+    "package": "com.thevoxelagents.tc3",
+    "version": "26.1.1",
+    "version_code": "2026120769",
+    "unity_version": "6000.3.30f1"
+  },
+  "asset": "WorldMapData EditorSave",
+  "continent": "Europe",
+  "columns": 398,
+  "rows": 192,
+  "starting_col": -192,
+  "starting_row": -126,
+  "orientation": "terrain.csv and clouds.csv are north-up: X = C - starting_col, Y = (starting_row + rows - 1) - R",
+  "terrain_types": {
+    "NONE": {
+      "id": 0,
+      "colour": "#fb00ff"
+    },
+    "PLAIN": {
+      "id": 1,
+      "colour": "#aec77c"
+    },
+    "HIGH_PLAIN": {
+      "id": 2,
+      "colour": "#9cb987"
+    },
+    "FOREST": {
+      "id": 3,
+      "colour": "#578e6f"
+    },
+    "DEEP_FOREST": {
+      "id": 4,
+      "colour": "#437066"
+    },
+    "WATER": {
+      "id": 5,
+      "colour": "#66aae2"
+    },
+    "DEEP_WATER": {
+      "id": 6,
+      "colour": "#5b8dc3"
+    },
+    "MOUNTAIN": {
+      "id": 7,
+      "colour": "#919191"
+    },
+    "HIGH_MOUNTAIN": {
+      "id": 8,
+      "colour": "#79727b"
+    },
+    "CLOUDS": {
+      "id": 9,
+      "colour": "#000000"
+    },
+    "DESERT": {
+      "id": 10,
+      "colour": "#b78155"
+    },
+    "SAND_DUNES": {
+      "id": 11,
+      "colour": "#f1cd77"
+    },
+    "BAYOU": {
+      "id": 12,
+      "colour": "#8b74c5"
+    },
+    "SNOWY_PLAIN": {
+      "id": 13,
+      "colour": "#feffed"
+    },
+    "SNOWY_FOREST": {
+      "id": 14,
+      "colour": "#dcfff2"
+    },
+    "SNOWY_MOUNTAIN": {
+      "id": 15,
+      "colour": "#e2effa"
+    },
+    "DESERT_CACTI": {
+      "id": 16,
+      "colour": "#ffff00"
+    }
+  },
+  "cloud_layers": [
+    {
+      "required_flags": 0,
+      "mask": "f96cb89c179fc4d8198893e53da3da63"
+    }
+  ]
+}
